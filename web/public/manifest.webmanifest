@@ -1,0 +1,18 @@
+{
+  "name": "Trucwax Musique",
+  "short_name": "Trucwax",
+  "description": "Écoutez et uploadez vos sons partout avec l'expérience Apple Music.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#000000",
+  "theme_color": "#FA243C",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Copiez ce fichier en "Caddyfile" et remplacez music.mondomaine.fr par votre domaine.
+# Caddy génère et renouvelle automatiquement le certificat SSL HTTPS Let's Encrypt !
+
+music.mondomaine.fr {
+    encode gzip zstd
+
+    # Autorise l'upload de gros fichiers audio (FLAC / WAV jusqu'à 250 Mo)
+    request_body {
+        max_size 260MB
+    }
+
+    reverse_proxy trucwax:3000
+}
