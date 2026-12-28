@@ -1,5 +1,5 @@
 # =============================================================================
-# TRUCWAX — Multi-stage Production Dockerfile
+# ONDZA — Multi-stage Production Dockerfile
 # Builds React PWA + Express API + SQLite + FFmpeg into one lightweight image.
 # =============================================================================
 

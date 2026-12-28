@@ -51,7 +51,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div>
       <header className="am-page-header">
-        <h1 className="am-large-title">Accueil</h1>
+        <h1 className="am-large-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <img src="/icons/icon.svg" width="36" height="36" alt="" />Ondza
+        </h1>
         {renderAvatar()}
       </header>
 

@@ -200,7 +200,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: user.isPro ? '#30D158' : 'var(--am-red)' }}>
-                  {user.isPro ? 'Trucwax Pro · Illimité' : 'Plan Gratuit · 45 minutes'}
+                  {user.isPro ? 'Ondza Pro · Illimité' : 'Plan Gratuit · 45 minutes'}
                 </div>
                 <div style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>
                   {user.isPro
@@ -240,7 +240,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
                   />
                 </div>
                 <div style={{ fontSize: 12.5, color: 'var(--am-text-secondary)', marginTop: 7 }}>
-                  Il vous reste <strong>{formatMinutesPrecise(user.quota.remainingSeconds ?? 0)}</strong>. Passez à Trucwax Pro (5,99 €/mois) pour uploader sans limite.
+                  Il vous reste <strong>{formatMinutesPrecise(user.quota.remainingSeconds ?? 0)}</strong>. Passez à Ondza Pro (5,99 €/mois) pour uploader sans limite.
                 </div>
               </>
             )}
@@ -352,7 +352,7 @@ export const UploadView: React.FC<UploadViewProps> = ({
               <input
                 ref={coverInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 style={{ display: 'none' }}
                 onChange={(e) => handleSelectCover(e.target.files?.[0] || null)}
               />

@@ -9,3 +9,9 @@ data/
 *.log
 .DS_Store
 Thumbs.db
+apps/desktop/target/
+release/
+*.keystore
+*.jks
+
+Caddyfile

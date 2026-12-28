@@ -138,7 +138,7 @@ export function getUserUsedSeconds(userId: string): number {
   const row = db
     .prepare('SELECT COALESCE(SUM(duration_seconds), 0) AS total FROM tracks WHERE user_id = ?')
     .get(userId) as { total: number };
-  return Math.round(row.total);
+  return Math.round(row.total * 10) / 10;
 }
 
 export function getUserTrackCount(userId: string): number {

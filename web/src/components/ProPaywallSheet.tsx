@@ -65,7 +65,7 @@ export const ProPaywallSheet: React.FC<ProPaywallSheetProps> = ({ open, onClose,
       setUser(res.user);
       onToast(
         plan === 'pro'
-          ? 'Trucwax Pro activé ! Uploads illimités débloqués.'
+          ? 'Ondza Pro activé ! Uploads illimités débloqués.'
           : 'Retour au plan Gratuit (45 min).'
       );
       onClose();
@@ -88,7 +88,7 @@ export const ProPaywallSheet: React.FC<ProPaywallSheetProps> = ({ open, onClose,
     <div className="ios-modal-overlay" onClick={onClose}>
       <div className="ios-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="ios-sheet-header">
-          <span className="ios-sheet-title">Trucwax Pro</span>
+          <span className="ios-sheet-title">Ondza Pro</span>
           <button type="button" className="ios-done-btn" onClick={onClose}>
             Fermer
           </button>
@@ -108,7 +108,7 @@ export const ProPaywallSheet: React.FC<ProPaywallSheetProps> = ({ open, onClose,
           >
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 11px', borderRadius: 99, background: 'rgba(255,255,255,0.2)', fontSize: 12, fontWeight: 700, marginBottom: 10 }}>
               <SparkleCrownIcon size={14} />
-              TRUCWAX PRO
+              ONDZA PRO
             </div>
             <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.025em', lineHeight: 1.12 }}>
               Uploadez sans limite.
@@ -146,7 +146,7 @@ export const ProPaywallSheet: React.FC<ProPaywallSheetProps> = ({ open, onClose,
           {user?.isPro ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ textAlign: 'center', color: '#30D158', fontWeight: 700, fontSize: 15 }}>
-                ✓ Votre abonnement Trucwax Pro est actif
+                ✓ Votre abonnement Ondza Pro est actif
               </div>
               {billing?.stripeConfigured && (
                 <button type="button" className="ios-btn-secondary" onClick={handlePortal} disabled={busy}>
@@ -184,7 +184,7 @@ export const ProPaywallSheet: React.FC<ProPaywallSheetProps> = ({ open, onClose,
                     ? 'Activation…'
                     : billing?.stripeConfigured
                       ? 'Activer Pro en mode démo (Test)'
-                      : `Activer Trucwax Pro · ${price} €/mois (Mode Démo)`}
+                      : `Activer Ondza Pro · ${price} €/mois (Mode Démo)`}
                 </button>
               )}
 

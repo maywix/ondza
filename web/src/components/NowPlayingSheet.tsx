@@ -120,7 +120,7 @@ export const NowPlayingSheet: React.FC<NowPlayingSheetProps> = ({
       if (navigator.share) {
         await navigator.share({
           title: `${currentTrack.title} — ${currentTrack.artistName}`,
-          text: `Écoute "${currentTrack.title}" sur Trucwax`,
+          text: `Écoute "${currentTrack.title}" sur Ondza`,
           url: shareUrl,
         });
       } else {

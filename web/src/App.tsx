@@ -91,7 +91,7 @@ function AppShell() {
 
     if (billing === 'success') {
       refreshUser();
-      showToast('Merci ! Trucwax Pro (Illimité) est activé.');
+      showToast('Merci ! Vérification de votre abonnement en cours.');
       window.history.replaceState({}, '', '/');
     } else if (billing === 'cancel') {
       showToast('Paiement annulé.');
@@ -132,9 +132,9 @@ function AppShell() {
       {/* Desktop Apple Music Sidebar (hidden on iPhone/mobile) */}
       <aside className="desktop-sidebar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 10px 16px' }}>
-          <img src="/icons/icon.svg" alt="Trucwax" style={{ width: 32, height: 32, borderRadius: 8 }} />
+          <img src="/icons/icon.svg" alt="Ondza" style={{ width: 32, height: 32, borderRadius: 8 }} />
           <div>
-            <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' }}>Trucwax</div>
+            <div style={{ fontSize: 18, fontWeight: 700, letterSpacing: '-0.02em' }}>Ondza</div>
             <div style={{ fontSize: 11.5, color: 'var(--am-text-secondary)' }}>Apple Music × Cloud</div>
           </div>
         </div>
@@ -182,7 +182,7 @@ function AppShell() {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, fontWeight: 700 }}>
                 <SparkleCrownIcon size={14} />
-                TRUCWAX PRO
+                ONDZA PRO
               </div>
               <div style={{ fontSize: 13.5, fontWeight: 600, marginTop: 3 }}>
                 Uploads illimités · 5,99 €/mois

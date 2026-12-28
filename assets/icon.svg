@@ -1,4 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#2563eb"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="32" font-weight="600" fill="#ffffff">T</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Ondza</title>
+  <defs>
+    <linearGradient id="ink" x2=".8" y2="1">
+      <stop stop-color="#292539"/><stop offset="1" stop-color="#0b0913"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1=".1" x2=".95" y2=".85">
+      <stop stop-color="#ffac59"/><stop offset=".46" stop-color="#ff4955"/><stop offset="1" stop-color="#f62088"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="114" fill="url(#ink)"/>
+  <circle cx="256" cy="256" r="141" fill="none" stroke="url(#pulse)" stroke-width="65"/>
+  <path d="M66 265h92c38 0 47-77 72-77s26 136 52 136 34-77 72-77h92" fill="none" stroke="#fff9ef" stroke-width="34" stroke-linecap="round"/>
 </svg>

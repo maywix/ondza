@@ -9,5 +9,5 @@ music.mondomaine.fr {
         max_size 260MB
     }
 
-    reverse_proxy trucwax:3000
+    reverse_proxy ondza:3000
 }

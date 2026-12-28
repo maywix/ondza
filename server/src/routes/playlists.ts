@@ -48,14 +48,14 @@ router.get('/', optionalAuth, (req, res) => {
         p.*,
         u.display_name AS owner_display_name,
         u.username AS owner_username,
-        (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS track_count,
-        (SELECT t.cover_filename FROM playlist_tracks pt2 JOIN tracks t ON t.id = pt2.track_id WHERE pt2.playlist_id = p.id AND t.cover_filename IS NOT NULL ORDER BY pt2.position ASC LIMIT 1) AS first_track_cover
+        (SELECT COUNT(*) FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id WHERE pt.playlist_id = p.id AND (t.visibility = 'public' OR t.user_id = ?)) AS track_count,
+        (SELECT t.cover_filename FROM playlist_tracks pt2 JOIN tracks t ON t.id = pt2.track_id WHERE pt2.playlist_id = p.id AND (t.visibility = 'public' OR t.user_id = ?) AND t.cover_filename IS NOT NULL ORDER BY pt2.position ASC LIMIT 1) AS first_track_cover
       FROM playlists p
       JOIN users u ON u.id = p.user_id
       WHERE ${where}
       ORDER BY p.created_at DESC`
     )
-    .all(...params);
+    .all(uid ?? null, uid ?? null, ...params);
 
   res.json({ playlists: rows.map(serializePlaylist) });
 });
@@ -68,13 +68,13 @@ router.get('/:id', optionalAuth, (req, res) => {
         p.*,
         u.display_name AS owner_display_name,
         u.username AS owner_username,
-        (SELECT COUNT(*) FROM playlist_tracks pt WHERE pt.playlist_id = p.id) AS track_count,
-        (SELECT t.cover_filename FROM playlist_tracks pt2 JOIN tracks t ON t.id = pt2.track_id WHERE pt2.playlist_id = p.id AND t.cover_filename IS NOT NULL ORDER BY pt2.position ASC LIMIT 1) AS first_track_cover
+        (SELECT COUNT(*) FROM playlist_tracks pt JOIN tracks t ON t.id = pt.track_id WHERE pt.playlist_id = p.id AND (t.visibility = 'public' OR t.user_id = ?)) AS track_count,
+        (SELECT t.cover_filename FROM playlist_tracks pt2 JOIN tracks t ON t.id = pt2.track_id WHERE pt2.playlist_id = p.id AND (t.visibility = 'public' OR t.user_id = ?) AND t.cover_filename IS NOT NULL ORDER BY pt2.position ASC LIMIT 1) AS first_track_cover
       FROM playlists p
       JOIN users u ON u.id = p.user_id
       WHERE p.id = ?`
     )
-    .get(req.params.id) as any;
+    .get(uid ?? null, uid ?? null, req.params.id) as any;
 
   if (!row || (!row.is_public && row.user_id !== uid)) {
     res.status(404).json({ error: 'Playlist introuvable.' });
@@ -156,7 +156,7 @@ router.post('/:id/tracks', requireAuth, (req, res) => {
     res.status(404).json({ error: 'Playlist introuvable.' });
     return;
   }
-  const track = db.prepare('SELECT id FROM tracks WHERE id = ?').get(trackId);
+  const track = db.prepare("SELECT id FROM tracks WHERE id = ? AND (visibility = 'public' OR user_id = ?)").get(trackId, req.user!.id);
   if (!track) {
     res.status(404).json({ error: 'Morceau introuvable.' });
     return;

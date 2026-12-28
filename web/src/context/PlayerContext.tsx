@@ -191,7 +191,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: currentTrack.title,
       artist: currentTrack.artistName,
-      album: currentTrack.albumName || 'Trucwax',
+      album: currentTrack.albumName || 'Ondza',
       artwork: [
         { src: artworkUrl, sizes: '512x512', type: artworkUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/jpeg' },
       ],

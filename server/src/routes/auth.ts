@@ -8,6 +8,7 @@ import { db, serializeUser, type UserRow } from '../db.js';
 import {
   clearAuthCookie,
   hashPassword,
+  isProductionDemo,
   optionalAuth,
   requireAuth,
   setAuthCookie,
@@ -69,13 +70,10 @@ router.post('/register', (req, res) => {
 
   const id = uuidv4();
   const passwordHash = hashPassword(rawPassword);
-  const count = (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c;
-  const isAdmin = count === 0 ? 1 : 0;
-
   db.prepare(
     `INSERT INTO users (id, email, username, display_name, password_hash, is_admin)
      VALUES (?, ?, ?, ?, ?, ?)`
-  ).run(id, cleanEmail, cleanUsername, cleanDisplayName || cleanUsername, passwordHash, isAdmin);
+  ).run(id, cleanEmail, cleanUsername, cleanDisplayName || cleanUsername, passwordHash, 0);
 
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as UserRow;
   const token = signAuthToken(user.id);
@@ -101,7 +99,7 @@ router.post('/login', (req, res) => {
     .prepare('SELECT * FROM users WHERE LOWER(email) = ? OR LOWER(username) = ?')
     .get(lookup, lookup) as UserRow | undefined;
 
-  if (!user || !verifyPassword(rawPassword, user.password_hash)) {
+  if (!user || isProductionDemo(user) || !verifyPassword(rawPassword, user.password_hash)) {
     res.status(401).json({ error: 'Identifiant ou mot de passe incorrect.' });
     return;
   }

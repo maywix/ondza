@@ -4,7 +4,12 @@ import jwt from 'jsonwebtoken';
 import { config } from './config.js';
 import { db, type UserRow } from './db.js';
 
-export const AUTH_COOKIE_NAME = 'trucwax_token';
+export const AUTH_COOKIE_NAME = 'ondza_token';
+
+// Block sessions from both generations of shared development accounts.
+export function isProductionDemo(user: UserRow): boolean {
+  return config.isProd && /^(kora|nora|soren)@(trucwax|ondza)\.local$/.test(user.email);
+}
 
 export function hashPassword(password: string): string {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -70,7 +75,7 @@ export function optionalAuth(req: Request, _res: Response, next: NextFunction): 
       const user = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.sub) as
         | UserRow
         | undefined;
-      if (user) {
+      if (user && !isProductionDemo(user)) {
         req.user = user;
       }
     }

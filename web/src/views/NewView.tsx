@@ -73,7 +73,7 @@ export const NewView: React.FC<NewViewProps> = ({
       {featured && (
         <div style={{ padding: '4px 20px 6px' }}>
           <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--am-red)' }}>
-            En vedette sur Trucwax
+            En vedette sur Ondza
           </div>
           <div style={{ fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em', marginTop: 2 }}>
             {featured.title}
@@ -115,7 +115,7 @@ export const NewView: React.FC<NewViewProps> = ({
                 <div style={{ fontSize: 15, fontWeight: 500, opacity: 0.92, marginTop: 2 }}>
                   {featured.description
                     ? featured.description.slice(0, 74) + (featured.description.length > 74 ? '…' : '')
-                    : 'Écouter maintenant sur Trucwax'}
+                    : 'Écouter maintenant sur Ondza'}
                 </div>
               </div>
               <div

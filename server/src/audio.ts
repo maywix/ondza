@@ -30,12 +30,13 @@ async function probeDurationWithFfprobe(filePath: string): Promise<number | null
     const { stdout } = await execFileAsync('ffprobe', [
       '-v',
       'error',
+      '-protocol_whitelist', 'file',
       '-show_entries',
       'format=duration',
       '-of',
       'default=noprint_wrappers=1:nokey=1',
       filePath,
-    ]);
+    ], { timeout: 15000 });
     const parsed = parseFloat(stdout.trim());
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   } catch {
@@ -51,6 +52,7 @@ export async function generateWaveform(filePath: string, bars = 72): Promise<num
       [
         '-v',
         'error',
+        '-protocol_whitelist', 'file,pipe',
         '-i',
         filePath,
         '-ac',
@@ -61,7 +63,7 @@ export async function generateWaveform(filePath: string, bars = 72): Promise<num
         's16le',
         'pipe:1',
       ],
-      { encoding: 'buffer', maxBuffer: 25 * 1024 * 1024 }
+      { encoding: 'buffer', timeout: 90000, maxBuffer: 25 * 1024 * 1024 }
     );
 
     const buf = stdout as unknown as Buffer;
@@ -69,7 +71,7 @@ export async function generateWaveform(filePath: string, bars = 72): Promise<num
     if (totalSamples >= bars) {
       const samplesPerBar = Math.floor(totalSamples / bars);
       const rawPeaks: number[] = [];
-      let maxPeak = 1;
+      let maxPeak = 0.00001;
       for (let i = 0; i < bars; i++) {
         let sumSq = 0;
         const start = i * samplesPerBar;
@@ -147,7 +149,7 @@ export async function inspectAudioFile(filePath: string): Promise<AudioInspectio
     title = metadata.common.title?.trim() || undefined;
     artist = metadata.common.artist?.trim() || undefined;
     album = metadata.common.album?.trim() || undefined;
-    genre = metadata.common.genre?.[0]?.trim() || undefined;
+    genre = metadata.common.genres?.[0]?.trim() || undefined;
 
     const pic = metadata.common.picture?.[0];
     if (pic && pic.data?.length) {

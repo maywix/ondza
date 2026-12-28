@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Ondza</title>
   <defs>
-    <linearGradient id="amRed" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#FC5C7D"/>
-      <stop offset="28%" stop-color="#FA243C"/>
-      <stop offset="100%" stop-color="#D91430"/>
+    <linearGradient id="ink" x2=".8" y2="1">
+      <stop stop-color="#292539"/><stop offset="1" stop-color="#0b0913"/>
+    </linearGradient>
+    <linearGradient id="pulse" x1="0" y1=".1" x2=".95" y2=".85">
+      <stop stop-color="#ffac59"/><stop offset=".46" stop-color="#ff4955"/><stop offset="1" stop-color="#f62088"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="116" fill="url(#amRed)"/>
-  <path
-    d="M366 116c0-9.5-7.2-15.8-16.4-14.2l-140 24.8c-8.8 1.6-15.6 9.2-15.6 18.2v188.6c-9.8-5.4-22-7.5-34.8-4.7-24.2 5.2-41.5 25.4-38.4 45.2 3.1 19.7 25.4 31.4 49.6 26.2 21.8-4.7 37.9-21.3 38.6-39.4V205.5l124-22v113.8c-9.8-5.3-22-7.4-34.8-4.6-24.2 5.2-41.5 25.4-38.4 45.2 3.1 19.7 25.4 31.4 49.6 26.2 21.8-4.7 37.9-21.3 38.6-39.4V116z"
-    fill="#FFFFFF"
-  />
+  <rect width="512" height="512" rx="114" fill="url(#ink)"/>
+  <circle cx="256" cy="256" r="141" fill="none" stroke="url(#pulse)" stroke-width="65"/>
+  <path d="M66 265h92c38 0 47-77 72-77s26 136 52 136 34-77 72-77h92" fill="none" stroke="#fff9ef" stroke-width="34" stroke-linecap="round"/>
 </svg>

@@ -8,7 +8,7 @@ interface ThemeContextValue {
   setPreference: (pref: ThemePreference) => void;
 }
 
-const THEME_KEY = 'trucwax_theme';
+const THEME_KEY = 'ondza_theme';
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

@@ -1,28 +1,33 @@
-# Feuille de Route — Clients Natifs (Rust Desktop, Swift iOS, Android)
+# Installer et tester les clients Ondza 1.1
 
-L’API REST actuelle (`/api/*`) avec authentification `Bearer JWT`, streaming HTTP `206 Partial Content`, quotas 45 min et abonnements Stripe est déjà prête pour brancher toutes les futures applications natives sur le **même serveur**.
+## 1. Démarrer le serveur
 
----
+La personne qui héberge Ondza suit le [guide Docker et HTTPS](DEPLOYMENT.md). Une seule instance suffit. Vérifiez depuis le téléphone que `https://votre-domaine/api/health` affiche le nom Ondza et le statut ok. Utilisez un certificat valide. Les clients refusent HTTP. Sur le téléphone, `localhost` désigne le téléphone lui-même.
 
-## Phase 1 — Web iPhone PWA & Serveur (Terminé)
-- `server/` : Backend Express + SQLite + FFmpeg + Streaming Range 206 + Quotas + Stripe
-- `web/` : Interface Apple Music iOS (Liquid Glass) installable en PWA sur iPhone
+## 2. Installer le client de test
 
-## Phase 2 — Desktop Windows & macOS en Rust (`apps/desktop-rust`)
-- **Stack recommandée** : **Tauri v2** (coeur Rust natif + WebView système, binaire < 15 Mo) ou **GPUI / Iced** pour du 100 % Rust natif avec décodage audio `symphonia` + `rodio` / `cpal`
-- **Avantages** :
-  - Builds natifs `.dmg` (macOS Apple Silicon & Intel) et `.msi` / `.exe` (Windows)
-  - Intégration touches média clavier (`souvlaki`), Discord Rich Presence, cache hors-ligne et drag-and-drop d’albums complets pour upload rapide
-  - Réutilise 100 % des endpoints `/api/*` avec `Authorization: Bearer <token>`
+Téléchargez le fichier de votre plateforme sur la [release v1.1.0](https://github.com/maywix/ondza/releases/tag/v1.1.0). Le fichier SHA256SUMS permet de contrôler les téléchargements.
 
-## Phase 3 — Application iPhone native Swift (`.ipa`, `apps/ios-swift`)
-- **Stack** : **SwiftUI** (iOS 18+ / iOS 26 Liquid Glass natif avec `.tabViewBottomAccessory`, `.tabBarMinimizeBehavior(.onScrollDown)` et `.navigationTransition(.zoom)`)
-- **Audio** : `AVPlayer` + `AVAudioSession (.playback)` pour lecture en arrière-plan, `MPNowPlayingInfoCenter` & `MPRemoteCommandCenter`, AirPlay natif (`AVRoutePickerView`), CarPlay
-- **Upload** : `UIDocumentPickerViewController` (Fichiers iCloud / Voice Memos) + `PhotosPicker` pour les pochettes
-- **Abonnement** : StoreKit 2 (Apple In-App Purchase) ou lien compte web synchronisé
-- **Distribution** : Xcode Archive → `.ipa` (TestFlight / App Store / AltStore / SideStore)
+| Plateforme | Installation |
+| --- | --- |
+| Windows 10 ou 11 x64 | Exécutez `Ondza-Windows-x64.exe`, puis ouvrez Ondza depuis le menu Démarrer. Le runtime Microsoft Edge WebView2 doit être installé. L’installateur est sans signature Authenticode. |
+| macOS Intel ou Apple Silicon | Décompressez `Ondza-macOS-universal.zip`, puis déplacez Ondza.app dans Applications. La signature est locale et Apple n’a pas notarié le paquet. Gatekeeper peut bloquer son ouverture. |
+| Android 8 ou plus récent | Téléchargez `Ondza-Android.apk`, ouvrez-le et autorisez cette installation si votre appareil le permet. Gardez Android System WebView à jour. L’APK porte la signature du projet. |
+| iPhone | Ouvrez l’adresse HTTPS dans Safari, puis choisissez Partager et Sur l’écran d’accueil. Il n’y a pas d’IPA dans cette version. |
 
-## Phase 4 — Application Android native (`.apk`, `apps/android-kotlin`)
-- **Stack** : **Kotlin + Jetpack Compose** (reproduisant le design Apple Music Android officiel avec Material blur + Dynamic Color)
-- **Audio** : **Media3 / ExoPlayer** + `MediaSessionService` pour lecture en arrière-plan, notification média, Android Auto et téléchargement hors-ligne
-- **Distribution** : Gradle `assembleRelease` → `.apk` signé distribuable directement ou via Play Store
+## 3. Connecter deux appareils
+
+1. Entrez la même adresse sur les deux appareils, par exemple `https://musique.exemple.fr`, sans chemin. Utilisez seulement un serveur de confiance. L’adresse est mémorisée et modifiable au prochain lancement.
+2. Créez deux comptes. Depuis le premier, publiez un MP3 public dont vous avez les droits.
+3. Sur le second, recherchez le titre, lancez la lecture, avancez dans le morceau et ajoutez-le aux favoris.
+4. Publiez un titre privé depuis le premier compte. Vérifiez qu’il reste absent sur le second. Supprimez-le et vérifiez que le quota remonte.
+
+Les clients Rust (Tao et Wry) et Android (Java et WebView) chargent le lecteur web du serveur. Le serveur doit rester accessible. Les formats lisibles dépendent du moteur web. La lecture hors ligne, le service audio Android en arrière-plan et le client Swift restent à développer.
+
+## Recompiler les paquets
+
+Depuis la racine du dépôt, sur Mac Apple Silicon, installez Rust avec les cibles `x86_64-apple-darwin` et `x86_64-pc-windows-gnu`, les outils de développement Apple, MinGW-w64, NSIS et librsvg. Lancez `bash apps/desktop/build.sh`.
+
+Pour Android, utilisez JDK 21, les SDK Platform et Build Tools 36.0.0. Définissez `JAVA_HOME` et `ANDROID_HOME`, puis lancez `bash apps/android/build.sh`. Le premier build génère une clé locale dans `~/.android/ondza/`. Sauvegardez ce répertoire confidentiel hors du dépôt pour signer les mises à jour avec la même clé. Incrémentez le versionCode pour chaque nouvelle version.
+
+Les fichiers produits se trouvent dans `release/`.

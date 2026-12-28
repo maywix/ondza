@@ -1,9 +1,9 @@
-# Référence API REST — Trucwax
+# Référence API REST — Ondza
 
-Cette API est conçue pour alimenter à la fois l’application **Web iPhone (PWA)** et les futurs clients natifs (**Desktop Rust**, **iOS SwiftUI**, **Android Kotlin**).
+La PWA et les applications Windows, macOS et Android utilisent la même interface web et la même API.
 
 L’authentification supporte :
-- Cookie `HttpOnly` (`trucwax_token`) — utilisé automatiquement par le navigateur
+- Cookie `HttpOnly` (`ondza_token`) — utilisé automatiquement par le navigateur
 - Header `Authorization: Bearer <jwt>` — recommandé pour les apps natives Rust / Swift / Android
 
 ---

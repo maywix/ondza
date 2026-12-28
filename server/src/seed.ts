@@ -137,21 +137,21 @@ export function seedDemoDataIfEmpty(): void {
   const existingTracks = (db.prepare('SELECT COUNT(*) AS c FROM tracks').get() as { c: number }).c;
   if (existingTracks > 0) return;
 
-  console.log('[trucwax] Seeding initial demo creators & playable tracks...');
+  console.log('[ondza] Seeding initial demo creators & playable tracks...');
 
   const creators = [
     {
       id: uuidv4(),
-      email: 'kora@trucwax.local',
+      email: 'kora@ondza.local',
       username: 'korawave',
       displayName: 'Kora Wave',
       bio: 'Producteur électro & synthwave basé à Paris. Sons nocturnes en lossless.',
       plan: 'pro' as const,
-      isAdmin: 1,
+      isAdmin: 0,
     },
     {
       id: uuidv4(),
-      email: 'nora@trucwax.local',
+      email: 'nora@ondza.local',
       username: 'norasoul',
       displayName: 'Nora V.',
       bio: 'R&B alternatif, nappes chaudes et sessions acoustiques enregistrées à la maison.',
@@ -160,7 +160,7 @@ export function seedDemoDataIfEmpty(): void {
     },
     {
       id: uuidv4(),
-      email: 'soren@trucwax.local',
+      email: 'soren@ondza.local',
       username: 'sorenbeats',
       displayName: 'Soren 808',
       bio: 'Beatmaker Rap / Cloud & Hip-Hop instrumental. Nouveaux sons chaque semaine.',
@@ -173,7 +173,7 @@ export function seedDemoDataIfEmpty(): void {
     `INSERT OR IGNORE INTO users (id, email, username, display_name, password_hash, bio, plan, is_admin)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   );
-  const demoPass = hashPassword('trucwax123');
+  const demoPass = hashPassword('ondza123');
   for (const c of creators) {
     insertUser.run(c.id, c.email, c.username, c.displayName, demoPass, c.bio, c.plan, c.isAdmin);
   }
@@ -194,7 +194,7 @@ export function seedDemoDataIfEmpty(): void {
       plays: 1428,
       isLossless: 1,
       explicit: 0,
-      description: 'Enregistré au synthé analogique à 2h du matin. Masterisé en PCM sans perte pour la communauté Trucwax.',
+      description: 'Enregistré au synthé analogique à 2h du matin. Masterisé en PCM sans perte pour la communauté Ondza.',
       lyrics: 'Lumières rouges sur le bitume mouillé\nLes basses résonnent jusqu’au dernier arrêt\nMinuit s’étire en néon liquide\nOn accélère dans la nuit limpide',
       tags: 'synthwave,paris,nuit,electro',
     },
@@ -357,7 +357,7 @@ export function seedDemoDataIfEmpty(): void {
   ).run(
     playlistId,
     creators[0].id,
-    'Sélection Trucwax',
+    'Sélection Ondza',
     'Les meilleurs sons de la communauté en qualité optimale.',
   );
 
@@ -367,7 +367,7 @@ export function seedDemoDataIfEmpty(): void {
     ).run(playlistId, tid, idx);
   });
 
-  console.log(`[trucwax] Seeded ${demoTracks.length} demo tracks & 1 playlist.`);
+  console.log(`[ondza] Seeded ${demoTracks.length} demo tracks & 1 playlist.`);
 }
 
 // Allow running standalone via `npm run seed`

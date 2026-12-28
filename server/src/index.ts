@@ -4,7 +4,8 @@ import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { config } from './config.js';
-import './db.js';
+import { db } from './db.js';
+import { optionalAuth } from './auth.js';
 import { seedDemoDataIfEmpty } from './seed.js';
 import authRoutes from './routes/auth.js';
 import tracksRoutes from './routes/tracks.js';
@@ -20,7 +21,7 @@ app.set('trust proxy', 1);
 
 app.use(
   cors({
-    origin: true,
+    origin: config.publicUrl,
     credentials: true,
   })
 );
@@ -40,19 +41,29 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
-    name: 'Trucwax',
+    name: 'Ondza',
     freeQuotaMinutes: Math.round(config.freeQuotaSeconds / 60),
     proPriceEur: config.proPriceEur,
   });
 });
 
-// Serve covers & avatars with strong caching
+app.use('/api/media', (_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+  next();
+});
+
+app.get('/api/media/covers/:filename', optionalAuth, (req, res, next) => {
+  const visible = db.prepare(
+    "SELECT 1 FROM tracks WHERE cover_filename = ? AND (visibility = 'public' OR user_id = ?)"
+  ).get(req.params.filename, req.user?.id ?? null);
+  if (!visible) return res.sendStatus(404);
+  res.setHeader('Cache-Control', 'private, no-store');
+  next();
+});
 app.use(
   '/api/media/covers',
-  express.static(config.coversDir, {
-    maxAge: '7d',
-    immutable: true,
-  })
+  express.static(config.coversDir, { cacheControl: false })
 );
 app.use(
   '/api/media/avatars',
@@ -80,15 +91,15 @@ if (fs.existsSync(config.webDistDir)) {
 
 // Global error handler
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-  console.error('[trucwax] Unhandled error:', err);
+  console.error('[ondza] Unhandled error:', err);
   res.status(err?.status || 500).json({
     error: err?.message || 'Erreur interne du serveur.',
   });
 });
 
 app.listen(config.port, '0.0.0.0', () => {
-  console.log(`[trucwax] Server ready on http://0.0.0.0:${config.port}`);
+  console.log(`[ondza] Server ready on http://0.0.0.0:${config.port}`);
   console.log(
-    `[trucwax] Free upload quota: ${Math.round(config.freeQuotaSeconds / 60)} min | Pro: ${config.proPriceEur.toFixed(2)} €/mois`
+    `[ondza] Free upload quota: ${Math.round(config.freeQuotaSeconds / 60)} min | Pro: ${config.proPriceEur.toFixed(2)} €/mois`
   );
 });

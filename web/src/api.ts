@@ -1,24 +1,5 @@
 import type { BillingInfo, Creator, HomeData, Playlist, Track, User } from './types';
 
-const TOKEN_KEY = 'trucwax_auth_token';
-
-export function getStoredToken(): string | null {
-  try {
-    return localStorage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function setStoredToken(token: string | null): void {
-  try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export class ApiError extends Error {
   status: number;
   code?: string;
@@ -34,10 +15,6 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
-  const token = getStoredToken();
-  if (token && !headers.has('Authorization')) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
   if (!(options.body instanceof FormData) && options.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
@@ -76,7 +53,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ identifier, password }),
     });
-    setStoredToken(res.token);
     return res;
   },
   register: async (payload: {
@@ -89,12 +65,10 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    setStoredToken(res.token);
     return res;
   },
   logout: async () => {
     await request('/api/auth/logout', { method: 'POST' });
-    setStoredToken(null);
   },
   updateProfile: (formData: FormData) =>
     request<{ user: User }>('/api/auth/profile', {
@@ -133,8 +107,6 @@ export const api = {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', '/api/tracks');
       xhr.withCredentials = true;
-      const token = getStoredToken();
-      if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
 
       xhr.upload.onprogress = (evt) => {
         if (evt.lengthComputable && onProgress) {

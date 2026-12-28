@@ -1,0 +1,19 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><title>Ondza</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;height:100vh;background:radial-gradient(ellipse at 50% 0,#361628,transparent 65%),#0e0c12;color:white;font:16px system-ui}
+form{width:min(390px,90vw)}svg{width:80px;height:80px}h1{font-size:44px;letter-spacing:-2px;margin:12px 0}p{color:#c3b9c5;line-height:1.55;margin:0 0 32px}
+input,button{width:100%;padding:15px;border-radius:14px;color:white;font:inherit;margin-top:10px}
+input{background:#211e27;border:1px solid #554b5a}button{background:#ef304e;border:0;font-weight:650;cursor:pointer}small{display:block;color:#ff99a3;margin-top:12px}
+</style><form>LOGO<h1>Ondza</h1><p>Connectez-vous au serveur de votre communauté pour écouter et publier vos sons.</p>
+<label>Adresse du serveur<input type="url" required placeholder="https://musique.exemple.fr" value="SERVER" autofocus></label>
+<button>Ouvrir Ondza →</button><small role="alert"></small></form>
+<script>
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault();
+ try{
+  const u=new URL(document.querySelector('input').value);
+  if(u.protocol==='https:' && u.href===u.origin+'/'){location.assign(u.href);return}
+ }catch{}
+ document.querySelector('small').textContent="Indiquez l’adresse HTTPS du serveur, sans chemin.";
+}
+</script></html>

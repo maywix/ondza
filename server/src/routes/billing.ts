@@ -15,7 +15,7 @@ router.get('/status', requireAuth, (req, res) => {
   res.json({
     user: serializeUser(user),
     billing: {
-      stripeConfigured: Boolean(stripe && config.stripePriceId),
+      stripeConfigured: Boolean(stripe && config.stripePriceId && config.stripeWebhookSecret),
       allowDemoUpgrade: config.allowDemoUpgrade,
       proPriceEur: config.proPriceEur,
       freeQuotaMinutes: Math.round(config.freeQuotaSeconds / 60),
@@ -27,11 +27,11 @@ router.post('/checkout', requireAuth, async (req, res) => {
   const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user!.id) as UserRow;
 
   if (user.plan === 'pro') {
-    res.status(400).json({ error: 'Votre compte dispose déjà de Trucwax Pro (illimité).' });
+    res.status(400).json({ error: 'Votre compte dispose déjà de Ondza Pro (illimité).' });
     return;
   }
 
-  if (!stripe || !config.stripePriceId) {
+  if (!stripe || !config.stripePriceId || !config.stripeWebhookSecret) {
     res.status(503).json({
       code: 'STRIPE_NOT_CONFIGURED',
       error: 'Stripe n’est pas encore configuré sur ce serveur.',
@@ -46,7 +46,7 @@ router.post('/checkout', requireAuth, async (req, res) => {
       const customer = await stripe.customers.create({
         email: user.email,
         name: user.display_name,
-        metadata: { trucwaxUserId: user.id },
+        metadata: { ondzaUserId: user.id },
       });
       customerId = customer.id;
       db.prepare('UPDATE users SET stripe_customer_id = ? WHERE id = ?').run(customerId, user.id);
@@ -58,9 +58,9 @@ router.post('/checkout', requireAuth, async (req, res) => {
       line_items: [{ price: config.stripePriceId, quantity: 1 }],
       success_url: `${config.publicUrl}/?billing=success`,
       cancel_url: `${config.publicUrl}/?billing=cancel`,
-      metadata: { trucwaxUserId: user.id },
+      metadata: { ondzaUserId: user.id },
       subscription_data: {
-        metadata: { trucwaxUserId: user.id },
+        metadata: { ondzaUserId: user.id },
       },
     });
 
@@ -121,11 +121,11 @@ export async function handleStripeWebhook(req: Request, res: Response): Promise<
   switch (event.type) {
     case 'checkout.session.completed': {
       const session = event.data.object as Stripe.Checkout.Session;
-      const userId = session.metadata?.trucwaxUserId;
+      const userId = session.metadata?.ondzaUserId ?? session.metadata?.trucwaxUserId;
       const customerId = typeof session.customer === 'string' ? session.customer : null;
       const subscriptionId =
         typeof session.subscription === 'string' ? session.subscription : null;
-      if (userId) {
+      if (userId && subscriptionId && session.payment_status === 'paid') {
         db.prepare(
           `UPDATE users SET plan = 'pro', stripe_customer_id = COALESCE(?, stripe_customer_id), stripe_subscription_id = ? WHERE id = ?`
         ).run(customerId, subscriptionId, userId);
@@ -148,8 +148,8 @@ export async function handleStripeWebhook(req: Request, res: Response): Promise<
       const customerId = typeof sub.customer === 'string' ? sub.customer : null;
       if (customerId) {
         db.prepare(
-          `UPDATE users SET plan = 'free', stripe_subscription_id = NULL WHERE stripe_customer_id = ?`
-        ).run(customerId);
+          `UPDATE users SET plan = 'free', stripe_subscription_id = NULL WHERE stripe_customer_id = ? AND stripe_subscription_id = ?`
+        ).run(customerId, sub.id);
       }
       break;
     }

@@ -85,26 +85,9 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
           {!user ? (
             <>
               <div style={{ textAlign: 'center', padding: '4px 8px' }}>
-                <div
-                  style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 15,
-                    margin: '0 auto 10px',
-                    background: 'linear-gradient(145deg, #FC5C7D, #FA243C)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    color: '#fff',
-                    fontSize: 26,
-                    fontWeight: 800,
-                    boxShadow: '0 8px 20px rgba(250,36,60,0.34)',
-                  }}
-                >
-                  ♪
-                </div>
+                <img src="/icons/icon.svg" width="60" height="60" alt="" style={{ marginBottom: 10 }} />
                 <div style={{ fontSize: 21, fontWeight: 700, letterSpacing: '-0.02em' }}>
-                  Trucwax Musique
+                  Ondza
                 </div>
                 <div style={{ fontSize: 14, color: 'var(--am-text-secondary)', marginTop: 4 }}>
                   Connectez-vous pour uploader jusqu’à 45 min gratuitement, créer des playlists et sauvegarder vos favoris.
@@ -210,11 +193,6 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
                       : 'Créer mon compte gratuit'}
                 </button>
 
-                {mode === 'login' && (
-                  <div style={{ fontSize: 12.5, color: 'var(--am-text-secondary)', textAlign: 'center', marginTop: 2 }}>
-                    Compte démo : <strong>korawave</strong> / <strong>trucwax123</strong>
-                  </div>
-                )}
               </form>
             </>
           ) : (

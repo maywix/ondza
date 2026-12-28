@@ -39,7 +39,7 @@ const uploadStorage = multer.diskStorage({
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     if (file.fieldname === 'cover') {
-      const safeImg = ['.jpg', '.jpeg', '.png', '.webp', '.svg'].includes(ext) ? ext : '.jpg';
+      const safeImg = ['.jpg', '.jpeg', '.png', '.webp'].includes(ext) ? ext : '.jpg';
       cb(null, `${uuidv4()}${safeImg}`);
     } else {
       const safeAud = ALLOWED_AUDIO_EXTS.has(ext) ? ext : '.mp3';
@@ -65,7 +65,7 @@ const uploadFields = multer({
       return;
     }
     if (file.fieldname === 'cover') {
-      if (file.mimetype.startsWith('image/')) cb(null, true);
+      if (['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype)) cb(null, true);
       else cb(new Error('Format d’image non supporté pour la pochette.'));
       return;
     }
@@ -336,7 +336,7 @@ router.post(
           safeUnlink(coverFile?.path);
           res.status(402).json({
             code: 'QUOTA_EXCEEDED',
-            error: `Limite gratuite de ${Math.round(config.freeQuotaSeconds / 60)} minutes atteinte. Passez à Trucwax Pro (${config.proPriceEur.toFixed(2).replace('.', ',')} €/mois) pour uploader en illimité.`,
+            error: `Limite gratuite de ${Math.round(config.freeQuotaSeconds / 60)} minutes atteinte. Passez à Ondza Pro (${config.proPriceEur.toFixed(2).replace('.', ',')} €/mois) pour uploader en illimité.`,
             quota: {
               usedSeconds,
               limitSeconds: config.freeQuotaSeconds,
@@ -540,17 +540,17 @@ router.get('/:id/stream', optionalAuth, (req, res) => {
 
   res.setHeader('Accept-Ranges', 'bytes');
   res.setHeader('Content-Type', contentType);
-  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.setHeader('Cache-Control', 'private, no-store');
 
   if (rangeHeader) {
-    const match = /bytes=(\d*)-(\d*)/.exec(rangeHeader);
-    if (!match) {
+    const match = /^bytes=(\d*)-(\d*)$/i.exec(rangeHeader);
+    if (!match || (!match[1] && !match[2])) {
       res.status(416).setHeader('Content-Range', `bytes */${fileSize}`).end();
       return;
     }
 
-    const start = match[1] ? parseInt(match[1], 10) : 0;
-    const end = match[2] ? Math.min(parseInt(match[2], 10), fileSize - 1) : fileSize - 1;
+    const start = match[1] ? Number(match[1]) : Math.max(0, fileSize - Number(match[2]));
+    const end = match[1] && match[2] ? Math.min(parseInt(match[2], 10), fileSize - 1) : fileSize - 1;
 
     if (isNaN(start) || isNaN(end) || start > end || start >= fileSize) {
       res.status(416).setHeader('Content-Range', `bytes */${fileSize}`).end();
@@ -590,7 +590,7 @@ router.post('/:id/play', optionalAuth, (req, res) => {
 });
 
 router.post('/:id/like', requireAuth, (req, res) => {
-  const track = db.prepare('SELECT id FROM tracks WHERE id = ?').get(req.params.id);
+  const track = db.prepare("SELECT id FROM tracks WHERE id = ? AND (visibility = 'public' OR user_id = ?)").get(req.params.id, req.user!.id);
   if (!track) {
     res.status(404).json({ error: 'Morceau introuvable.' });
     return;
